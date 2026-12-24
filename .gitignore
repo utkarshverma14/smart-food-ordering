@@ -1,0 +1,11 @@
+target/
+**/target/
+*.class
+*.log
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+.idea/
+.vscode/
