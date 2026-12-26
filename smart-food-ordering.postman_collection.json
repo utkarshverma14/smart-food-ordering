@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Smart Food Ordering Microservices",
+    "description": "Complete Postman collection for Eureka, API Gateway, User, Restaurant, Order, and Notification services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "eurekaUrl", "value": "http://localhost:8761" },
+    { "key": "userUrl", "value": "http://localhost:8081" },
+    { "key": "restaurantUrl", "value": "http://localhost:8082" },
+    { "key": "orderUrl", "value": "http://localhost:8083" },
+    { "key": "notificationUrl", "value": "http://localhost:8084" },
+    { "key": "jwtToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Eureka Server",
+      "item": [
+        {
+          "name": "Eureka Dashboard",
+          "request": { "method": "GET", "url": "{{eurekaUrl}}/" }
+        },
+        {
+          "name": "Registered Applications",
+          "request": { "method": "GET", "url": "{{eurekaUrl}}/eureka/apps" }
+        },
+        {
+          "name": "USER-SERVICE Registration",
+          "request": { "method": "GET", "url": "{{eurekaUrl}}/eureka/apps/USER-SERVICE" }
+        }
+      ]
+    },
+    {
+      "name": "02 - User Service",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lakshya Sharma\",\n  \"email\": \"lakshya@example.com\",\n  \"password\": \"Password123\",\n  \"phone\": \"9876543210\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": "{{gatewayUrl}}/user-service/api/auth/register"
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const json = pm.response.json();",
+                "if (json.token) pm.collectionVariables.set('jwtToken', json.token);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lakshya@example.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": "{{gatewayUrl}}/user-service/api/auth/login"
+          }
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{gatewayUrl}}/user-service/api/users/profile"
+          }
+        },
+        {
+          "name": "Register User - Direct",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Direct User\",\n  \"email\": \"direct@example.com\",\n  \"password\": \"Password123\",\n  \"phone\": \"9876501234\",\n  \"role\": \"CUSTOMER\"\n}" },
+            "url": "{{userUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login - Direct",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"lakshya@example.com\",\n  \"password\": \"Password123\"\n}" },
+            "url": "{{userUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Restaurant Service",
+      "item": [
+        {
+          "name": "Get All Restaurants",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants" }
+        },
+        {
+          "name": "Get Restaurant By ID",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/1" }
+        },
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Delhi Kitchen\",\n  \"address\": \"Sector 62, Noida\",\n  \"cuisine\": \"North Indian\",\n  \"rating\": 4.5,\n  \"phone\": \"9876501234\",\n  \"active\": true\n}" },
+            "url": "{{gatewayUrl}}/restaurant-service/api/restaurants"
+          }
+        },
+        {
+          "name": "Update Restaurant",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Pizza Palace Deluxe\",\n  \"address\": \"Sector 18, Noida\",\n  \"cuisine\": \"Italian\",\n  \"rating\": 4.9,\n  \"phone\": \"9876543210\",\n  \"active\": true\n}" },
+            "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/1"
+          }
+        },
+        {
+          "name": "Search Restaurants By Name",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/search?name=pizza" }
+        },
+        {
+          "name": "Filter Restaurants By Cuisine",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/cuisine/Italian" }
+        },
+        {
+          "name": "Get Active Restaurants",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/active" }
+        },
+        {
+          "name": "Delete Restaurant",
+          "request": { "method": "DELETE", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants/2" }
+        },
+        {
+          "name": "Get All Restaurants - Direct",
+          "request": { "method": "GET", "url": "{{restaurantUrl}}/api/restaurants" }
+        }
+      ]
+    },
+    {
+      "name": "04 - Order Service",
+      "item": [
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"restaurantId\": 1,\n  \"totalAmount\": 499.50\n}" },
+            "url": "{{gatewayUrl}}/order-service/api/orders"
+          }
+        },
+        {
+          "name": "Get All Orders",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/order-service/api/orders" }
+        },
+        {
+          "name": "Get Order By ID",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/order-service/api/orders/1" }
+        },
+        {
+          "name": "Get Orders By User",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/order-service/api/orders/user/1" }
+        },
+        {
+          "name": "Get Orders By Restaurant",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/order-service/api/orders/restaurant/1" }
+        },
+        {
+          "name": "Update Order Status",
+          "request": { "method": "PUT", "url": "{{gatewayUrl}}/order-service/api/orders/1/status?status=CONFIRMED" }
+        },
+        {
+          "name": "Cancel Order",
+          "request": { "method": "PUT", "url": "{{gatewayUrl}}/order-service/api/orders/1/cancel" }
+        },
+        {
+          "name": "Get All Orders - Direct",
+          "request": { "method": "GET", "url": "{{orderUrl}}/api/orders" }
+        }
+      ]
+    },
+    {
+      "name": "05 - Notification Service",
+      "item": [
+        {
+          "name": "Send Notification",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"1\",\n  \"message\": \"Your order has been confirmed\"\n}" },
+            "url": "{{gatewayUrl}}/notification-service/api/notifications"
+          }
+        },
+        {
+          "name": "Send Notification - Missing Fields",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"1\"\n}" },
+            "url": "{{gatewayUrl}}/notification-service/api/notifications"
+          }
+        },
+        {
+          "name": "Send Notification - Direct",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"1\",\n  \"message\": \"Direct notification test\"\n}" },
+            "url": "{{notificationUrl}}/api/notifications"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - API Gateway Connectivity",
+      "item": [
+        {
+          "name": "Gateway - Restaurants",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/restaurant-service/api/restaurants" }
+        },
+        {
+          "name": "Gateway - Orders",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/order-service/api/orders" }
+        },
+        {
+          "name": "Gateway - Notifications",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"1\",\n  \"message\": \"Gateway connectivity test\"\n}" },
+            "url": "{{gatewayUrl}}/notification-service/api/notifications"
+          }
+        }
+      ]
+    }
+  ]
+}
+
