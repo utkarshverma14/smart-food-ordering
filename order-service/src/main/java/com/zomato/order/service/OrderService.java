@@ -1,7 +1,11 @@
+
 package com.zomato.order.service;
 
+import com.zomato.order.client.RestaurantClient;
+import com.zomato.order.dto.RestaurantResponse;
 import com.zomato.order.entity.Order;
 import com.zomato.order.repository.OrderRepository;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,12 +14,24 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final RestaurantClient restaurantClient;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(
+            OrderRepository orderRepository,
+            RestaurantClient restaurantClient) {
         this.orderRepository = orderRepository;
+        this.restaurantClient = restaurantClient;
     }
 
     public Order placeOrder(Order order) {
+
+        RestaurantResponse restaurant =
+                restaurantClient.getRestaurantById(order.getRestaurantId());
+
+        if (restaurant == null || !Boolean.TRUE.equals(restaurant.getActive())) {
+            throw new RuntimeException("Restaurant not found or inactive");
+        }
+
         order.setStatus("PLACED");
         return orderRepository.save(order);
     }
